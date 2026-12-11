@@ -60,8 +60,16 @@ else:
 
 # 크롤링 시작: 목록에서 제목·링크를 먼저 모은 뒤 각 페이지로 직접 이동 (클릭/뒤로가기 X)
 # 네이버는 클래스명에 빌드 해시가 붙으므로(_commentBody_1d1t6_115 등) 접두어/라벨 텍스트 기준으로 찾는다
-driver.get("https://search.naver.com/search.naver?query=영화")
-time.sleep(2)
+# 목록이 늦게 뜨는 날이 있어 고정 대기 대신 카드가 보일 때까지 기다리고, 없으면 새로고침해 다시 시도
+for _try in range(3):
+    driver.get("https://search.naver.com/search.naver?query=영화")
+    _deadline = time.time() + 15
+    while time.time() < _deadline and not driver.find_elements(By.CSS_SELECTOR, '[id^="m_dss_movie_img"]'):
+        time.sleep(0.5)
+    if driver.find_elements(By.CSS_SELECTOR, '[id^="m_dss_movie_img"]'):
+        time.sleep(1)  # 나머지 카드가 마저 그려질 시간
+        break
+    print(f"영화 목록이 아직 안 보여 다시 시도합니다 ({_try + 1}/3)")
 
 cards = []
 for img in driver.find_elements(By.CSS_SELECTOR, '[id^="m_dss_movie_img"]'):
